@@ -1,0 +1,23 @@
+{#- pdoc's default page, with the handbook header and the Geist font.
+    API pages live under api/, one more folder down for each dot in the module name. -#}
+{% extends "default/frame.html.jinja2" %}
+{% set depth = module.modulename.count(".") + 1 if module is defined else 1 %}
+{% set root = "../" * depth %}
+{% block head %}
+    <style>
+        @font-face {
+            font-family: "Geist Variable";
+            font-style: normal;
+            font-display: swap;
+            font-weight: 100 900;
+            src: url("{{ root }}fonts/geist-latin-wght-normal.woff2") format("woff2");
+        }
+    </style>
+{% endblock %}
+{% block body %}
+    <header class="site-header">
+        <a class="site-title" href="{{ root }}index.html"><strong>FinanceDashboard</strong><span>Handbook</span></a>
+        <a class="back" href="{{ root }}index.html">Back to the docs</a>
+    </header>
+    {{ super() }}
+{% endblock %}

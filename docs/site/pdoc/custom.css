@@ -1,0 +1,41 @@
+/* The handbook header and font on the API pages. */
+:root { --header: 3.5rem; }
+
+html { scroll-padding-top: calc(var(--header) + 1rem); }
+
+body {
+    font-family: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header);
+    padding: 0 1.5rem;
+    background: oklch(1 0 0 / 85%);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid oklch(0.922 0 0);
+}
+
+.site-header a { color: oklch(0.145 0 0); text-decoration: none; }
+.site-header a:hover { text-decoration: underline; }
+.site-title { display: inline-flex; align-items: baseline; gap: 0.5rem; }
+.site-title strong { font-weight: 600; letter-spacing: -0.01em; }
+.site-title span { color: oklch(0.556 0 0); }
+.site-header .back { font-size: 0.875rem; }
+
+nav.pdoc { background: oklch(0.985 0 0); box-shadow: none; font-size: 0.875rem; }
+.pdoc .modulename { font-weight: 700; letter-spacing: -0.02em; }
+
+@media (min-width: 770px) {
+    nav.pdoc { top: var(--header); height: calc(100vh - var(--header)); }
+}
+
+@media (max-width: 769px) {
+    #navtoggle { top: calc(var(--header) + 1rem); }
+}

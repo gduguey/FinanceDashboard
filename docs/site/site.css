@@ -1,0 +1,241 @@
+/* The handbook's look, matching the web app: shadcn's neutral palette and the Geist font
+   (web/src/index.css). */
+
+@font-face {
+  font-family: "Geist Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("fonts/geist-latin-wght-normal.woff2") format("woff2");
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --border: oklch(0.922 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --link: oklch(0.488 0.243 264.376);
+  --radius: 0.625rem;
+  --header: 3.5rem;
+  --sans: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-padding-top: calc(var(--header) + 1rem); }
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font: 15px/1.7 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--link); text-underline-offset: 0.2em; }
+
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 4px; }
+
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.4rem 0.8rem;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+
+/* Header */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: var(--header);
+  padding: 0 1.5rem;
+  background: oklch(1 0 0 / 85%);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+.site-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: var(--foreground);
+  text-decoration: none;
+}
+.site-title strong { font-weight: 600; letter-spacing: -0.01em; }
+.site-title span { color: var(--muted-foreground); }
+
+/* Sidebar and page */
+
+.shell {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  min-height: calc(100vh - var(--header));
+}
+
+.sidebar {
+  position: sticky;
+  top: var(--header);
+  align-self: start;
+  height: calc(100vh - var(--header));
+  overflow-y: auto;
+  padding: 1.25rem 0.75rem 2rem;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+}
+
+.nav-group {
+  margin: 1.25rem 0.5rem 0.35rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.nav-group:first-child { margin-top: 0; }
+
+.sidebar a, .mobile-nav a {
+  display: block;
+  padding: 0.3rem 0.5rem;
+  border-radius: calc(var(--radius) * 0.8);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  text-decoration: none;
+}
+.sidebar a:hover, .mobile-nav a:hover { background: var(--muted); }
+.sidebar a[aria-current="page"], .mobile-nav a[aria-current="page"] {
+  background: var(--muted);
+  font-weight: 600;
+}
+
+.page {
+  width: 100%;
+  max-width: 50rem;
+  min-width: 0;
+  padding: 2.5rem 2.5rem 5rem;
+}
+
+.breadcrumb {
+  margin: 0 0 0.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.mobile-nav { display: none; }
+
+/* Doc content */
+
+article h1 {
+  margin: 0 0 1rem;
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+article h2 {
+  margin: 2.5rem 0 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+article h3 { margin: 1.75rem 0 0.5rem; font-size: 1.2rem; font-weight: 600; line-height: 1.3; }
+article h4 { margin: 1.5rem 0 0.5rem; font-size: 1rem; font-weight: 600; }
+
+article p, article ul, article ol, article blockquote { margin: 0 0 1rem; }
+article ul, article ol { padding-left: 1.4rem; }
+article li + li { margin-top: 0.25rem; }
+article li > p { margin: 0.25rem 0; }
+article p, article li, article td, article th { overflow-wrap: anywhere; }
+article hr { margin: 2rem 0; border: 0; border-top: 1px solid var(--border); }
+article img { max-width: 100%; height: auto; }
+
+article blockquote {
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 3px solid var(--border);
+  color: var(--muted-foreground);
+}
+
+article code { font: 0.85em var(--mono); }
+article :not(pre) > code {
+  padding: 0.15em 0.35em;
+  background: var(--muted);
+  border-radius: 0.3rem;
+}
+
+article pre {
+  margin: 1rem 0 1.5rem;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  background: var(--sidebar);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+article pre > code { font: inherit; }
+
+.table-wrapper {
+  margin: 1rem 0 1.5rem;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+article table { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.5; }
+article th, article td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+article th { background: var(--sidebar); font-weight: 600; }
+article tr:last-child td { border-bottom: 0; }
+
+/* Small screens: the sidebar folds into a menu under the header. */
+
+@media (max-width: 52rem) {
+  .shell { display: block; }
+  .sidebar { display: none; }
+  .page { padding: 1.5rem 1.25rem 4rem; }
+  .mobile-nav { display: block; margin-left: auto; }
+  .mobile-nav summary {
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 0.8);
+    cursor: pointer;
+    font-size: 0.875rem;
+  }
+  .mobile-nav nav {
+    position: absolute;
+    top: var(--header);
+    right: 0;
+    left: 0;
+    max-height: calc(100vh - var(--header));
+    overflow-y: auto;
+    padding: 0.75rem;
+    background: var(--background);
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+@media print {
+  .site-header, .sidebar, .mobile-nav, .skip-link { display: none; }
+  .shell { display: block; }
+  .page { max-width: none; padding: 0; }
+}

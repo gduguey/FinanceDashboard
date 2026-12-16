@@ -94,5 +94,7 @@ to an issue when you next touch it.
 ## Writing docs
 
 - [WRITING.md](WRITING.md): how to write a doc, a PR description or a comment here.
+- [site/HOSTING.md](site/HOSTING.md): how these docs and an API reference are built
+  into the handbook website, and how to add a page. How-to.
 - `python docs/check_links.py` checks every relative link and heading anchor in the
   repo's Markdown. CI runs it on every PR into `main`.
