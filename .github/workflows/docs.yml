@@ -1,0 +1,24 @@
+name: docs
+
+# Fails a PR whose Markdown links to a file or heading that does not exist.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '**.md'
+      - 'docs/check_links.py'
+      - '.github/workflows/docs.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    name: Markdown links resolve
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check relative links and heading anchors
+        run: python3 docs/check_links.py

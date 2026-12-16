@@ -1,0 +1,21 @@
+/* pdoc's colour settings, set to the handbook's neutral palette (docs/site/site.css). */
+:root {
+    --pdoc-background: oklch(1 0 0);
+}
+
+.pdoc {
+    --text: oklch(0.145 0 0);
+    --muted: oklch(0.556 0 0);
+    --link: oklch(0.488 0.243 264.376);
+    --link-hover: oklch(0.4 0.2 264.376);
+    --code: oklch(0.985 0 0);
+    --active: oklch(0.97 0 0);
+
+    --accent: oklch(0.97 0 0);
+    --accent2: oklch(0.922 0 0);
+
+    --nav-hover: oklch(0.97 0 0);
+    --name: oklch(0.488 0.243 264.376);
+    --def: oklch(0.145 0 0);
+    --annotation: oklch(0.556 0 0);
+}

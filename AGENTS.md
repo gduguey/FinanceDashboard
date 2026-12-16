@@ -55,5 +55,6 @@ run the database tests.
 - `web/`: Vite + React + TypeScript, Biome for lint and format. `web/src/types/schema.ts`
   is generated from the API; never edit it by hand.
 - `deploy/`: Dockerfiles, compose files, Caddyfiles, `crontab`, deploy scripts.
-- `docs/`: start at `docs/architecture.md`. Terms: `docs/trades/glossary.md`.
-  Server runbook: `docs/deploy.md`. Decisions: `docs/adr/`.
+- `docs/`: [the index](docs/README.md) lists every doc and where a new one goes.
+  Write and review prose with the `doc-writing` skill ([`docs/WRITING.md`](docs/WRITING.md)),
+  and run `python docs/check_links.py` after touching any Markdown.
