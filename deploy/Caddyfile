@@ -5,11 +5,22 @@
 	# a year once a deploy has run on it. No `includeSubDomains`/`preload`:
 	# the parent domain (duckdns.org) is not ours to commit. `-Server` drops
 	# the header that advertises which proxy is answering.
+	#
+	# The content security policy lists the only places the page may load
+	# scripts, styles, fonts, images and frames from: this site, Clerk's sign-in
+	# hosts and its Cloudflare bot check, and Google Fonts for the landing
+	# pages. It is report-only for now: the browser logs each violation to its
+	# console and blocks nothing. Once a week of normal use shows no
+	# violations, rename the header to `Content-Security-Policy` to enforce it.
+	# `*.clerk.accounts.dev` covers Clerk development instances; a Clerk
+	# production instance answers on its own host (`clerk.<your domain>`),
+	# which has to be added to script-src and connect-src.
 	header {
 		Strict-Transport-Security "max-age=86400"
 		X-Content-Type-Options nosniff
 		X-Frame-Options DENY
 		Referrer-Policy strict-origin-when-cross-origin
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' https://*.clerk.accounts.dev https://challenges.cloudflare.com https://*.protect.clerk.com; connect-src 'self' https://*.clerk.accounts.dev https://*.protect.clerk.com:* https://clerk-telemetry.com https://*.clerk-telemetry.com; img-src 'self' data: https://img.clerk.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; worker-src 'self' blob:; frame-src 'self' https://challenges.cloudflare.com https://*.protect.clerk.com; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
 		-Server
 	}
 	# Compresses the API's JSON on the way out. Static assets arrive from
