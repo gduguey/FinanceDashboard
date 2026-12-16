@@ -26,9 +26,9 @@ matter most.
 
 ## 1. The whole database — `db.backup`
 
-Run via `python -m db.backup`, once daily at **3:00 UTC** as a `crontab`
-entry on the deploy VM (see `docs/server-setup/production.md`'s Step
-16) — nothing in this repo schedules it on its own.
+Run via `python -m db.backup`, once daily at **3:00 UTC**, by the
+`scheduler` container (`deploy/crontab`; see [the schedule](#schedule-all-times-utc-deploycrontab)
+below).
 
 `run_backup()` does four things, strictly in this order:
 
@@ -154,7 +154,12 @@ same setting — not a separate count per dataset — but each keeps its
   never touches `prices/MSFT.csv`'s or anything else's — every key has
   its own independent history.
 
-## Cron schedule (all times UTC, deploy VM's own `crontab`)
+## Schedule (all times UTC, `deploy/crontab`)
+
+The `scheduler` service in `deploy/docker-compose*.yml` runs `deploy/crontab`
+with [supercronic](https://github.com/aptible/supercronic), from the same
+image as the app, so the schedule deploys with the code. Each job's output and
+any failure land in that container's log.
 
 | Job | Times | Why that many, why then |
 |---|---|---|
@@ -163,14 +168,12 @@ same setting — not a separate count per dataset — but each keeps its
 | `accounting.market_data.fx_sync` (exchange rates) | 14:00, 14:45, 15:30 | Brackets the ECB's ~16:00 CET daily reference rate across both CEST and CET (summer/winter clocks) |
 | `trades.market_data.price_sync` (raw + adjusted prices) | 20:30, 21:15, 22:00 | Brackets US markets' 4pm ET close across both EDT and EST |
 
-The three-times-a-day jobs exist because a plain `crontab` entry can only
+The three-times-a-day jobs exist because a cron entry can only
 fire at a fixed UTC clock time — it has no concept of "4pm Eastern" — so
 rather than pick one UTC time that would silently drift an hour off twice
 a year at the DST changeover, each runs a few times in a tight window
-spanning both cases. Every one of these times is only actually correct if
-the VM's system clock is set to UTC — nothing here converts timezones at
-runtime, it's a fixed schedule built on that assumption (see
-`docs/server-setup/production.md`, which says so explicitly).
+spanning both cases. The container's clock is UTC whatever the VM's
+timezone, so these times hold on any host.
 
 ## Quick reference
 
@@ -179,10 +182,9 @@ runtime, it's a fixed schedule built on that assumption (see
   `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_ENDPOINT_URL` in `.env`.
 - **Tune retention** for the database and all 5 caches at once:
   `BACKUP_RETENTION_COUNT` in `.env` (defaults to 14).
-- **Check the cron jobs are actually live**: `ssh oci-finance-dashboard 'crontab -l'`.
-- **Check past runs**: `/var/log/finance-backup.log`,
-  `/var/log/finance-price-sync.log`, `/var/log/finance-fx-sync.log`,
-  `/var/log/finance-daily-sync.log` on the deploy VM.
+- **Check the jobs are live and see past runs**:
+  `ssh oci-finance-dashboard 'docker logs --since 48h staging-finance-scheduler'`
+  (`finance-scheduler` for production). The log keeps the last ~30 MB.
 - **Restore the database**: manual only —
   `pg_restore --clean --if-exists -d <DATABASE_URL> <dump-file>`.
 - **Restore a cache file**: never manual — happens automatically the

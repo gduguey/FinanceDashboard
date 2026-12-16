@@ -64,6 +64,48 @@ services:
       retries: 3
       start_period: 40s
 
+  scheduler:
+    # Runs deploy/crontab (the daily database backup and the market-data
+    # syncs) with supercronic, from the same image as the app, so the
+    # schedule deploys with the code instead of living in a hand-edited
+    # crontab on the VM. Built by the api service above, never pulled.
+    image: financedashboard-api:${APP_VERSION:-dev}
+    pull_policy: never
+    container_name: finance-scheduler
+    restart: unless-stopped
+    command: ["supercronic", "/app/deploy/crontab"]
+
+    # The same settings as the app: the backup connects as the migration
+    # role and uploads to R2; the syncs write the shared caches in data/.
+    env_file:
+      - ../.env.docker.postgres
+      - ../.env.docker
+
+    # Starts once the app is healthy, so migrations have finished.
+    depends_on:
+      api:
+        condition: service_healthy
+
+    volumes:
+      - ../data:/app/data
+
+    # The image's own healthcheck asks the web server, which this container
+    # does not run.
+    healthcheck:
+      disable: true
+
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   postgres:
     # Exact version + digest; Dependabot proposes updates (.github/dependabot.yml).
     image: postgres:18.7-alpine3.25@sha256:87009bc01b161292f16a51068cd9513d328976f61ce71975f9eb3ecb9b7961d4
