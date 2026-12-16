@@ -27,7 +27,12 @@ data/
 .pytest_cache/
 .mypy_cache/
 .hypothesis/
-.claude/
+# Agent config is committed (see AGENTS.md); personal settings and
+# worktrees are not.
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+!.claude/skills/
 .ipynb_checkpoints/
 
 
@@ -47,11 +52,8 @@ deploy/seed_owner_user.py
 # Generated OpenAPI schema (CI regenerates it to check web/src/types/schema.ts drift)
 openapi.json
 
-# Agents and their skills
-.agents/
+# Agents: third-party skill lock and personal vision notes stay local
 skills-lock.json
-AGENTS.md
-CLAUDE.md
 VISION*.md
 # AI scratch output (plans, research) — never committed
 /.scratch/

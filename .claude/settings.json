@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(uv sync *)",
+      "Bash(uv run ruff *)",
+      "Bash(uv run mypy*)",
+      "Bash(uv run pytest*)",
+      "Bash(uv run alembic check*)",
+      "Bash(uv run python -m trades.api.export_openapi*)",
+      "Bash(npm ci*)",
+      "Bash(npm run *)",
+      "Bash(npx biome *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh pr view *)"
+    ],
+    "ask": [
+      "Bash(./deploy/*)",
+      "Bash(bash deploy/*)",
+      "Bash(ssh *)",
+      "Bash(scp *)",
+      "Bash(gh pr merge*)",
+      "Bash(git push --force-with-lease*)",
+      "Bash(uv run alembic upgrade*)",
+      "Bash(uv run alembic downgrade*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.docker*)",
+      "Read(./.env.staging*)",
+      "Read(./web/.env.local)",
+      "Edit(./.env)",
+      "Edit(./.env.docker*)",
+      "Edit(./.env.staging*)",
+      "Bash(git push --force)",
+      "Bash(git push --force *)",
+      "Bash(git push -f*)",
+      "Bash(pip install*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
