@@ -29,8 +29,12 @@ ssh "$HOST" "
     fi
     VITE_LANDING_PAGE=\$(grep -m1 '^LANDING_PAGE=' .env.staging | cut -d= -f2- || true)
     docker compose -p staging -f deploy/docker-compose.staging.yml down -v
-    rm -rf ./data
+    # data/ is written by the app container's own user (uid 1000), not by the
+    # SSH login user, who cannot delete it. A throwaway container empties it
+    # as root and hands the empty folder back to uid 1000 so the rebuilt app
+    # can write its caches there again.
     mkdir -p ./data
+    docker run --rm -v \"\$PWD/data:/data\" alpine:3 sh -c 'rm -rf /data/* /data/.[!.]*; chown 1000:1000 /data'
     VITE_CLERK_PUBLISHABLE_KEY=\"\$VITE_CLERK_PUBLISHABLE_KEY\" VITE_LANDING_PAGE=\"\$VITE_LANDING_PAGE\" docker compose -p staging -f deploy/docker-compose.staging.yml up -d --build
 "
 echo "==> Staging reset to a clean slate. Create a test account through the UI to reseed."
