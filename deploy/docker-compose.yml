@@ -61,7 +61,8 @@ services:
       start_period: 40s
 
   postgres:
-    image: postgres:18-alpine
+    # Exact version + digest; Dependabot proposes updates (.github/dependabot.yml).
+    image: postgres:18.7-alpine3.25@sha256:87009bc01b161292f16a51068cd9513d328976f61ce71975f9eb3ecb9b7961d4
     container_name: finance-postgres
     restart: unless-stopped
 
@@ -100,7 +101,7 @@ services:
         max-file: "3"
 
   caddy:
-    image: caddy:2-alpine
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     container_name: finance-caddy
     restart: unless-stopped
 

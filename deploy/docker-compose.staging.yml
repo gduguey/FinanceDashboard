@@ -71,7 +71,8 @@ services:
       start_period: 40s
 
   postgres:
-    image: postgres:18-alpine
+    # Exact version + digest; Dependabot proposes updates (.github/dependabot.yml).
+    image: postgres:18.7-alpine3.25@sha256:87009bc01b161292f16a51068cd9513d328976f61ce71975f9eb3ecb9b7961d4
     container_name: staging-finance-postgres
     restart: unless-stopped
 
