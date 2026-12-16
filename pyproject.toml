@@ -5,7 +5,7 @@ description = "Personal finance dashboard: replays an append-only ledger into IB
 readme = "README.md"
 requires-python = ">=3.14"
 authors = [
-    { name = "Gabriel Duguey", email = "g630du@gmail.com" },
+    { name = "Gabriel Duguey" },
 ]
 dependencies = [
     "polars>=1.9",
