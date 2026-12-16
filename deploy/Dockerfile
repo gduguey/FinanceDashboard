@@ -86,6 +86,22 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     postgresql-client-18 \
     && rm -rf /var/lib/apt/lists/*
 
+# supercronic runs the scheduled jobs in deploy/crontab (the `scheduler`
+# service in docker-compose*.yml). Pinned by version and by the checksum
+# GitHub publishes for each release asset; Dependabot does not track it, so
+# update both lines together by hand.
+ARG TARGETARCH
+ARG SUPERCRONIC_VERSION=v0.2.52
+RUN case "$TARGETARCH" in \
+        amd64) sha=e618162b8c48b42027460defcfebf68349011c99c65e263a9965623a035be48f ;; \
+        arm64) sha=24b5a952bd025cb4d49f900b9c68e3d7c525e155296b08457cb9bc6514be2a1d ;; \
+        *) echo "no supercronic checksum for architecture '$TARGETARCH'" >&2; exit 1 ;; \
+    esac \
+    && curl -fsSL -o /usr/local/bin/supercronic \
+        "https://github.com/aptible/supercronic/releases/download/${SUPERCRONIC_VERSION}/supercronic-linux-${TARGETARCH}" \
+    && echo "${sha}  /usr/local/bin/supercronic" | sha256sum -c - \
+    && chmod 0755 /usr/local/bin/supercronic
+
 # Copy Python virtual environment from builder
 COPY --from=python-builder /opt/venv /opt/venv
 
@@ -96,6 +112,9 @@ COPY src/ src/
 # `alembic upgrade head` (run by CMD below on every container start) can
 # find its own config and migration scripts.
 COPY alembic.ini ./
+
+# The scheduler container's job list (see deploy/crontab).
+COPY deploy/crontab deploy/crontab
 
 # Copy built frontend from builder
 COPY --from=frontend-builder /app/web/dist/ web/dist/

@@ -1,0 +1,21 @@
+# Scheduled jobs. The `scheduler` container in deploy/docker-compose*.yml runs
+# this file with supercronic, from the same image as the app, so the schedule
+# ships with the code. Times are UTC: the container's clock is UTC whatever
+# the VM's timezone. docs/backups.md explains why each job runs when it does.
+# Each job's output, and any failure, goes to `docker logs <scheduler>`.
+
+# Whole-database backup: dump, restore into a scratch database to prove it, upload, prune.
+0 3 * * * python -m db.backup
+
+# CPI and HYSA rate caches.
+0 4 * * * python -m trades.market_data.daily_sync
+
+# Exchange rates: brackets the ECB's ~16:00 CET reference rate in both CET and CEST.
+0 14 * * * python -m accounting.market_data.fx_sync
+45 14 * * * python -m accounting.market_data.fx_sync
+30 15 * * * python -m accounting.market_data.fx_sync
+
+# Raw and adjusted prices: brackets the 4pm ET US close in both EST and EDT.
+30 20 * * * python -m trades.market_data.price_sync
+15 21 * * * python -m trades.market_data.price_sync
+0 22 * * * python -m trades.market_data.price_sync
