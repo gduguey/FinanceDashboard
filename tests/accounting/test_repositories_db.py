@@ -617,7 +617,7 @@ def test_transfer_rule_round_trips_a_real_account_reference(db_session: Session,
         test_user_id,
         [
             Account(account_id="checking:test", name="Test", kind="checking", institution="x", currency="USD"),
-            Account(account_id="employer:eqore", name="Eqore", kind="income_source", institution="x", currency="USD"),
+            Account(account_id="employer:acme", name="Acme", kind="income_source", institution="x", currency="USD"),
         ],
         prune=False,
     )
@@ -630,7 +630,7 @@ def test_transfer_rule_round_trips_a_real_account_reference(db_session: Session,
                 rule_id="r1",
                 description_contains="payroll",
                 account_id="checking:test",
-                counterparty_account_id="employer:eqore",
+                counterparty_account_id="employer:acme",
                 priority=1,
             )
         ],
@@ -638,7 +638,7 @@ def test_transfer_rule_round_trips_a_real_account_reference(db_session: Session,
     db_session.commit()
     rule = load_transfer_rules(db_session, test_user_id)[0]
     assert rule.account_id == "checking:test"
-    assert rule.counterparty_account_id == "employer:eqore"
+    assert rule.counterparty_account_id == "employer:acme"
 
 
 def test_transfer_rule_referencing_a_nonexistent_account_raises(db_session: Session, test_user_id: uuid.UUID) -> None:

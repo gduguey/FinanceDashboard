@@ -171,7 +171,7 @@ def test_propose_posting_splits_assigns_reimbursements_to_the_largest_deposit_fi
         reimbursement_lines=[
             EarningsLineItem(label="QSEHRA", amount=400.0),
             EarningsLineItem(label="Late-night meal", amount=18.76),
-            EarningsLineItem(label="STEM OPT fees", amount=770.0),
+            EarningsLineItem(label="Conference fees", amount=770.0),
         ],
     )
     result = reconcile_earnings_statement(statement, postings, accounts)
