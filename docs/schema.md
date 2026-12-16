@@ -3,8 +3,8 @@
 The standing reference for the Postgres schema: every table, column, key,
 `CHECK`, foreign key, index and RLS policy, and the reasoning behind the
 cross-cutting decisions. This is what the database *is* — not an account of how
-it got here. The rewrite narrative that used to share these pages is in
-[archive/schema-rewrite.md](archive/schema-rewrite.md).
+it got here. The rewrite narrative that used to share these pages is kept in
+personal notes outside the repo.
 
 **This document is hand-maintained, with no generator.** It is verified against
 the SQLAlchemy models and against a scratch database built by

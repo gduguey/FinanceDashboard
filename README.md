@@ -314,38 +314,8 @@ docs/                 architecture deep-dives (see below), under docs/trades/ an
 
 ## Documentation
 
-| Doc | What it covers |
-|-----|----------------|
-| [architecture.md](docs/architecture.md) | How `trades`, `accounting`, and `db` fit into the one FastAPI app |
-| [schema.md](docs/schema.md) | Every table, column, constraint, index and RLS policy in the Postgres schema |
-| [http-api-contract.md](docs/http-api-contract.md) | What the HTTP surface promises: methods, status codes, bodies, and why |
-| [optimistic-concurrency-versioning.md](docs/optimistic-concurrency-versioning.md) | Which writes carry a version and which deliberately do not |
-| [versioning.md](docs/versioning.md) | SemVer policy, what CI's version gate enforces, how the image gets tagged |
-| [backups.md](docs/backups.md) | What is backed up, from where, and how far back |
-| [deploy.md](docs/deploy.md) | Runbook for the server: access, deploys, logs, secrets, recovery |
-| [adr/](docs/adr/) | Decisions and why they were made |
-| [known-gaps.md](docs/known-gaps.md) | Gaps that are known and accepted, with the reasoning |
-| [remaining-work.md](docs/remaining-work.md) | The triaged backlog, with stable item ids |
-| [trades/architecture.md](docs/trades/architecture.md) | Module map, conventions, data layout |
-| [trades/ledger.md](docs/trades/ledger.md) | Event types, replay, lots, cashflows |
-| [trades/metrics_and_benchmarks.md](docs/trades/metrics_and_benchmarks.md) | XIRR, TWR, NAV, counterfactuals |
-| [trades/market_data.md](docs/trades/market_data.md) | Yahoo prices, FRED CPI, HYSA rates |
-| [trades/cash_sitting.md](docs/trades/cash_sitting.md) | Idle-cash detection and suggestions |
-| [trades/ibkr_flex_api.md](docs/trades/ibkr_flex_api.md) | Syncing from Interactive Brokers |
-| [trades/glossary.md](docs/trades/glossary.md) | Plain-language definitions of dashboard terms |
-| [accounting/architecture.md](docs/accounting/architecture.md) | Module map, canonical ledger schema, core conventions |
-| [accounting/categorization.md](docs/accounting/categorization.md) | Categories, tags, rules vs. category patterns vs. AI suggestions, splitting, transfer/duplicate detection |
-| [accounting/planning.md](docs/accounting/planning.md) | Budgets and goals, including recurring/withdrawal automations |
-| [accounting/currency-handling.md](docs/accounting/currency-handling.md) | Multi-currency conversion, adding a new supported currency |
-| [accounting/adding-accounts.md](docs/accounting/adding-accounts.md) | Teaching the app a new bank's export format |
-| [accounting/canonical-csv-import.md](docs/accounting/canonical-csv-import.md) | The no-code fallback CSV importer for a bank with no dedicated standardizer |
-| [accounting/category-tag-merging.md](docs/accounting/category-tag-merging.md) | What renaming, merging or deleting a category or tag rewrites |
-| [db/README.md](src/db/README.md) | The shared Postgres layer: roles, RLS, encryption, backups |
-
-Start with [architecture.md](docs/architecture.md), then
-[trades/architecture.md](docs/trades/architecture.md) or
-[accounting/architecture.md](docs/accounting/architecture.md) if you're
-adding a new data source or broker.
+[docs/README.md](docs/README.md) lists every doc, what kind it is, and where a
+new one goes. Start with [docs/architecture.md](docs/architecture.md).
 
 ## Dev
 
