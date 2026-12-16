@@ -1,0 +1,67 @@
+name: uptime
+
+# Visits the deployed site on a timer and fails when it does not answer, or
+# when its TLS certificate is close to expiring. A failed scheduled run is
+# how GitHub tells the repo owner: it emails whoever last edited this
+# schedule. Nothing else watches the server, and a whole deployment once
+# disappeared for months without anyone noticing.
+#
+# The address comes from the repository variable UPTIME_URL (Settings →
+# Secrets and variables → Actions → Variables), for example
+# `https://<host>:8443`, with no trailing slash. It is a variable, not a
+# secret: the site is public by design. Without it the job fails, so a
+# missing setting cannot pass for a healthy site.
+#
+# GitHub turns scheduled workflows off after 60 days without repository
+# activity; re-enable it from the Actions tab if that happens.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      UPTIME_URL: ${{ vars.UPTIME_URL }}
+      # Let's Encrypt certificates renew 30 days before expiry, so 14 days
+      # left means renewal has been failing for over two weeks.
+      MIN_CERT_DAYS: "14"
+    steps:
+      - name: Site answers /health
+        run: |
+          if [ -z "$UPTIME_URL" ]; then
+            echo "::error::repository variable UPTIME_URL is not set"
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 20 \
+            --retry 2 --retry-delay 10 --retry-all-errors \
+            --output /dev/null "$UPTIME_URL/health"
+          echo "health check passed"
+
+      - name: Certificate is not close to expiring
+        run: |
+          hostport="${UPTIME_URL#https://}"
+          hostport="${hostport%%/*}"
+          host="${hostport%%:*}"
+          case "$hostport" in *:*) port="${hostport##*:}" ;; *) port=443 ;; esac
+          enddate=$(echo | openssl s_client -connect "$host:$port" -servername "$host" 2>/dev/null \
+            | openssl x509 -noout -enddate | cut -d= -f2)
+          if [ -z "$enddate" ]; then
+            echo "::error::could not read the certificate from $host:$port"
+            exit 1
+          fi
+          days_left=$(( ( $(date -d "$enddate" +%s) - $(date +%s) ) / 86400 ))
+          echo "certificate expires $enddate ($days_left days left)"
+          if [ "$days_left" -lt "$MIN_CERT_DAYS" ]; then
+            echo "::error::certificate expires in $days_left days"
+            exit 1
+          fi
