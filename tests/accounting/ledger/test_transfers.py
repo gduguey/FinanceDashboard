@@ -196,16 +196,16 @@ def test_reconcile_rule_links_skips_a_transaction_that_is_already_linked() -> No
 def test_reconcile_rule_links_never_proposes_a_link_for_a_safe_kind_counterparty() -> None:
     """A virtual (or non-importable) counterparty is `apply_rules`'s job to repoint directly — never this function's."""
     employer = Account(
-        account_id="employer:eqore", name="EQORE Inc.", kind="income_source", institution="external", currency="USD"
+        account_id="employer:acme", name="ACME Inc.", kind="income_source", institution="external", currency="USD"
     )
     rule = TransferRule(
-        rule_id="eqore-payroll", description_contains="EQORE Inc.", counterparty_account_id="employer:eqore"
+        rule_id="acme-payroll", description_contains="ACME Inc.", counterparty_account_id="employer:acme"
     )
     postings = postings_to_frame(
-        _placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "2026-06-29T00:00:00", "EQORE Inc."))
+        _placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "2026-06-29T00:00:00", "ACME Inc."))
     )
 
-    links = reconcile_rule_links(postings, [rule], {"employer:eqore": employer}, posting_splits={}, existing_links=[])
+    links = reconcile_rule_links(postings, [rule], {"employer:acme": employer}, posting_splits={}, existing_links=[])
 
     assert links == []
 

@@ -29,17 +29,17 @@ def _placeholder_pair(source: str, row_id: str, account_id: str, leg: RawLeg) ->
 SOFI_SAVINGS = Account(
     account_id="sofi:savings:3680", name="SoFi Savings", kind="savings", institution="SoFi", currency="USD"
 )
-EQORE_ACCOUNT = Account(
-    account_id="employer:eqore",
-    name="EQORE Inc. (Employer)",
+ACME_ACCOUNT = Account(
+    account_id="employer:acme",
+    name="ACME Inc. (Employer)",
     kind="income_source",
     institution="external",
     currency="USD",
 )
-EQORE_RULE = TransferRule(
-    rule_id="eqore-payroll",
-    description_contains="EQORE Inc.",
-    counterparty_account_id="employer:eqore",
+ACME_RULE = TransferRule(
+    rule_id="acme-payroll",
+    description_contains="ACME Inc.",
+    counterparty_account_id="employer:acme",
 )
 
 
@@ -49,32 +49,26 @@ def test_transfer_rule_has_no_category_fields() -> None:
 
 
 def test_apply_rules_matches_a_rule_and_repoints_the_counterparty() -> None:
-    postings = postings_to_frame(
-        _placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "EQORE Inc."))
-    )
-    resolved = apply_rules(postings, [EQORE_RULE], {"sofi:savings:3680": SOFI_SAVINGS, "employer:eqore": EQORE_ACCOUNT})
+    postings = postings_to_frame(_placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "ACME Inc.")))
+    resolved = apply_rules(postings, [ACME_RULE], {"sofi:savings:3680": SOFI_SAVINGS, "employer:acme": ACME_ACCOUNT})
 
-    counterparty_leg = resolved.filter(pl.col("account_id") == "employer:eqore").row(0, named=True)
+    counterparty_leg = resolved.filter(pl.col("account_id") == "employer:acme").row(0, named=True)
     assert counterparty_leg["amount"] == pytest.approx(-2000.0)
 
 
 def test_apply_rules_skips_an_inactive_rule() -> None:
-    inactive_rule = EQORE_RULE.model_copy(update={"active": False})
-    postings = postings_to_frame(
-        _placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "EQORE Inc."))
-    )
+    inactive_rule = ACME_RULE.model_copy(update={"active": False})
+    postings = postings_to_frame(_placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "ACME Inc.")))
     resolved = apply_rules(
-        postings, [inactive_rule], {"sofi:savings:3680": SOFI_SAVINGS, "employer:eqore": EQORE_ACCOUNT}
+        postings, [inactive_rule], {"sofi:savings:3680": SOFI_SAVINGS, "employer:acme": ACME_ACCOUNT}
     )
     counterparties = set(resolved["account_id"].unique().to_list()) - {"sofi:savings:3680"}
     assert counterparties == {UNCATEGORIZED_INCOME_ACCOUNT_ID}
 
 
 def test_apply_rules_does_not_match_when_the_counterparty_account_does_not_exist() -> None:
-    postings = postings_to_frame(
-        _placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "EQORE Inc."))
-    )
-    resolved = apply_rules(postings, [EQORE_RULE], {"sofi:savings:3680": SOFI_SAVINGS})
+    postings = postings_to_frame(_placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "ACME Inc.")))
+    resolved = apply_rules(postings, [ACME_RULE], {"sofi:savings:3680": SOFI_SAVINGS})
     counterparties = set(resolved["account_id"].unique().to_list()) - {"sofi:savings:3680"}
     assert counterparties == {UNCATEGORIZED_INCOME_ACCOUNT_ID}
 
@@ -151,7 +145,7 @@ def test_apply_rules_leaves_unmatched_postings_as_placeholders() -> None:
     postings = postings_to_frame(
         _placeholder_pair("chase-checking", "1", "chase:checking:9579", _leg(-9.79, "TELLO US"))
     )
-    resolved = apply_rules(postings, [EQORE_RULE], {})
+    resolved = apply_rules(postings, [ACME_RULE], {})
     counterparties = set(resolved["account_id"].unique().to_list()) - {"chase:checking:9579"}
     assert counterparties == {UNCATEGORIZED_EXPENSE_ACCOUNT_ID}
 
@@ -280,14 +274,12 @@ def test_apply_posting_merges_overrides_the_kept_transactions_description() -> N
 
 
 def test_resolved_transfer_rule_ids_by_transaction_names_the_rule_that_resolved_a_transaction() -> None:
-    postings = postings_to_frame(
-        _placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "EQORE Inc."))
-    )
+    postings = postings_to_frame(_placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "ACME Inc.")))
     resolved_by = resolved_transfer_rule_ids_by_transaction(
-        postings, [EQORE_RULE], {"sofi:savings:3680": SOFI_SAVINGS, "employer:eqore": EQORE_ACCOUNT}
+        postings, [ACME_RULE], {"sofi:savings:3680": SOFI_SAVINGS, "employer:acme": ACME_ACCOUNT}
     )
     transaction_id = postings.row(0, named=True)["transaction_id"]
-    assert resolved_by == {transaction_id: "eqore-payroll"}
+    assert resolved_by == {transaction_id: "acme-payroll"}
 
 
 def test_resolved_transfer_rule_ids_by_transaction_omits_transactions_no_rule_matched() -> None:
@@ -295,20 +287,18 @@ def test_resolved_transfer_rule_ids_by_transaction_omits_transactions_no_rule_ma
         _placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "Some unrelated deposit"))
     )
     resolved_by = resolved_transfer_rule_ids_by_transaction(
-        postings, [EQORE_RULE], {"sofi:savings:3680": SOFI_SAVINGS, "employer:eqore": EQORE_ACCOUNT}
+        postings, [ACME_RULE], {"sofi:savings:3680": SOFI_SAVINGS, "employer:acme": ACME_ACCOUNT}
     )
     assert resolved_by == {}
 
 
 def test_apply_rules_skips_a_rule_for_an_excluded_transaction() -> None:
-    postings = postings_to_frame(
-        _placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "EQORE Inc."))
-    )
+    postings = postings_to_frame(_placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "ACME Inc.")))
     transaction_id = postings.row(0, named=True)["transaction_id"]
-    excluded_rule = EQORE_RULE.model_copy(update={"excluded_transaction_ids": [transaction_id]})
+    excluded_rule = ACME_RULE.model_copy(update={"excluded_transaction_ids": [transaction_id]})
 
     resolved = apply_rules(
-        postings, [excluded_rule], {"sofi:savings:3680": SOFI_SAVINGS, "employer:eqore": EQORE_ACCOUNT}
+        postings, [excluded_rule], {"sofi:savings:3680": SOFI_SAVINGS, "employer:acme": ACME_ACCOUNT}
     )
 
     counterparties = set(resolved["account_id"].unique().to_list()) - {"sofi:savings:3680"}
@@ -316,28 +306,26 @@ def test_apply_rules_skips_a_rule_for_an_excluded_transaction() -> None:
 
 
 def test_apply_rules_still_matches_other_transactions_when_one_is_excluded() -> None:
-    excluded_pair = _placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "EQORE Inc."))
-    other_pair = _placeholder_pair("sofi-savings", "2", "sofi:savings:3680", _leg(2000.0, "EQORE Inc."))
+    excluded_pair = _placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "ACME Inc."))
+    other_pair = _placeholder_pair("sofi-savings", "2", "sofi:savings:3680", _leg(2000.0, "ACME Inc."))
     postings = postings_to_frame([*excluded_pair, *other_pair])
     excluded_transaction_id = excluded_pair[0].transaction_id
     other_transaction_id = other_pair[0].transaction_id
-    excluded_rule = EQORE_RULE.model_copy(update={"excluded_transaction_ids": [excluded_transaction_id]})
+    excluded_rule = ACME_RULE.model_copy(update={"excluded_transaction_ids": [excluded_transaction_id]})
 
     resolved = apply_rules(
-        postings, [excluded_rule], {"sofi:savings:3680": SOFI_SAVINGS, "employer:eqore": EQORE_ACCOUNT}
+        postings, [excluded_rule], {"sofi:savings:3680": SOFI_SAVINGS, "employer:acme": ACME_ACCOUNT}
     )
 
-    resolved_transaction_ids = set(
-        resolved.filter(pl.col("account_id") == "employer:eqore")["transaction_id"].to_list()
-    )
+    resolved_transaction_ids = set(resolved.filter(pl.col("account_id") == "employer:acme")["transaction_id"].to_list())
     assert resolved_transaction_ids == {other_transaction_id}
 
 
 def test_apply_rules_prefers_the_lower_priority_number_when_two_rules_both_match() -> None:
     high_priority = TransferRule(
-        rule_id="specific-eqore",
-        description_contains="EQORE Inc.",
-        counterparty_account_id="employer:eqore",
+        rule_id="specific-acme",
+        description_contains="ACME Inc.",
+        counterparty_account_id="employer:acme",
         priority=0,
     )
     low_priority_account = Account(
@@ -349,48 +337,42 @@ def test_apply_rules_prefers_the_lower_priority_number_when_two_rules_both_match
     )
     low_priority = TransferRule(
         rule_id="generic-catch-all",
-        description_contains="EQORE",
+        description_contains="ACME",
         counterparty_account_id="income_source:generic",
         priority=100,
     )
-    postings = postings_to_frame(
-        _placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "EQORE Inc."))
-    )
+    postings = postings_to_frame(_placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "ACME Inc.")))
     resolved = apply_rules(
         postings,
         [low_priority, high_priority],
         {
             "sofi:savings:3680": SOFI_SAVINGS,
-            "employer:eqore": EQORE_ACCOUNT,
+            "employer:acme": ACME_ACCOUNT,
             "income_source:generic": low_priority_account,
         },
     )
-    counterparty_leg = resolved.filter(pl.col("account_id") == "employer:eqore")
+    counterparty_leg = resolved.filter(pl.col("account_id") == "employer:acme")
     assert counterparty_leg.height == 1
     assert "income_source:generic" not in resolved["account_id"].unique().to_list()
 
 
 def test_resolved_transfer_rule_ids_by_transaction_prefers_the_lower_priority_number() -> None:
-    high_priority = EQORE_RULE.model_copy(update={"rule_id": "specific-eqore", "priority": 0})
-    low_priority = EQORE_RULE.model_copy(update={"rule_id": "generic-catch-all", "priority": 100})
-    postings = postings_to_frame(
-        _placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "EQORE Inc."))
-    )
+    high_priority = ACME_RULE.model_copy(update={"rule_id": "specific-acme", "priority": 0})
+    low_priority = ACME_RULE.model_copy(update={"rule_id": "generic-catch-all", "priority": 100})
+    postings = postings_to_frame(_placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "ACME Inc.")))
     resolved_by = resolved_transfer_rule_ids_by_transaction(
-        postings, [low_priority, high_priority], {"sofi:savings:3680": SOFI_SAVINGS, "employer:eqore": EQORE_ACCOUNT}
+        postings, [low_priority, high_priority], {"sofi:savings:3680": SOFI_SAVINGS, "employer:acme": ACME_ACCOUNT}
     )
     transaction_id = postings.row(0, named=True)["transaction_id"]
-    assert resolved_by == {transaction_id: "specific-eqore"}
+    assert resolved_by == {transaction_id: "specific-acme"}
 
 
 def test_resolved_transfer_rule_ids_by_transaction_omits_an_excluded_transaction() -> None:
-    postings = postings_to_frame(
-        _placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "EQORE Inc."))
-    )
+    postings = postings_to_frame(_placeholder_pair("sofi-savings", "1", "sofi:savings:3680", _leg(2000.0, "ACME Inc.")))
     transaction_id = postings.row(0, named=True)["transaction_id"]
-    excluded_rule = EQORE_RULE.model_copy(update={"excluded_transaction_ids": [transaction_id]})
+    excluded_rule = ACME_RULE.model_copy(update={"excluded_transaction_ids": [transaction_id]})
 
     resolved_by = resolved_transfer_rule_ids_by_transaction(
-        postings, [excluded_rule], {"sofi:savings:3680": SOFI_SAVINGS, "employer:eqore": EQORE_ACCOUNT}
+        postings, [excluded_rule], {"sofi:savings:3680": SOFI_SAVINGS, "employer:acme": ACME_ACCOUNT}
     )
     assert resolved_by == {}

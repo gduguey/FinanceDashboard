@@ -560,7 +560,7 @@ def test_postings_leaves_category_none_when_no_seed_rule_matches(client) -> None
     account_id = _import_chase_checking(client)
     postings = _postings(client)
     payroll = next(p for p in postings if p["account_id"] == account_id and p["amount"] > 0)
-    assert payroll["category_id"] is None  # generic payroll text doesn't match the EQORE-specific seed rule
+    assert payroll["category_id"] is None  # generic payroll text doesn't match an employer-specific seed rule
 
 
 def test_manual_override_wins_over_no_rule_match(client) -> None:
@@ -1925,7 +1925,7 @@ def test_postings_report_which_rule_resolved_them(client) -> None:
     # `counterparty_account_id` is now a real foreign key into `accounts` (see
     # `accounting.db.automation.TransferRule`) — the account it names must already
     # exist, unlike before when a rule could forward-reference one created later.
-    employer = _create_account(client, name="EQORE", kind="income_source", institution="internal")
+    employer = _create_account(client, name="ACME", kind="income_source", institution="internal")
     rule = client.post(
         "/api/v1/accounting/transfer-rules",
         json={"description_contains": "PAYROLL", "counterparty_account_id": employer["account_id"]},
@@ -1943,7 +1943,7 @@ def test_postings_report_a_manual_transfer_override(client) -> None:
     assert payroll["manual_transfer_override_posting_id"] is None
     placeholder = next(p for p in postings if p["account_id"] == "uncategorized:income")
 
-    employer = _create_account(client, name="EQORE", kind="income_source", institution="internal")
+    employer = _create_account(client, name="ACME", kind="income_source", institution="internal")
     response = client.put(
         f"/api/v1/accounting/postings/{placeholder['posting_id']}/override", json={"account_id": employer["account_id"]}
     )
@@ -1987,7 +1987,7 @@ def test_postings_suppress_via_rule_badge_when_a_manual_override_also_applies(cl
 
 
 def test_post_transfer_rule_mints_a_content_derived_id(client) -> None:
-    employer = _create_account(client, name="EQORE", kind="income_source", institution="internal")
+    employer = _create_account(client, name="ACME", kind="income_source", institution="internal")
     response = client.post(
         "/api/v1/accounting/transfer-rules",
         json={"description_contains": "PAYROLL", "counterparty_account_id": employer["account_id"]},
@@ -2004,7 +2004,7 @@ def test_post_transfer_rule_mints_a_content_derived_id(client) -> None:
 
 
 def test_post_transfer_rule_twice_with_the_same_criteria_replaces_rather_than_duplicates(client) -> None:
-    employer = _create_account(client, name="EQORE", kind="income_source", institution="internal")
+    employer = _create_account(client, name="ACME", kind="income_source", institution="internal")
     first = client.post(
         "/api/v1/accounting/transfer-rules",
         json={"description_contains": "PAYROLL", "counterparty_account_id": employer["account_id"]},
@@ -2029,7 +2029,7 @@ def test_post_transfer_rule_replacing_an_existing_one_preserves_active_and_exclu
     _import_chase_checking(client)
     postings = _postings(client)
     transaction_id = next(p["transaction_id"] for p in postings if p["transaction_id"])
-    employer = _create_account(client, name="EQORE", kind="income_source", institution="internal")
+    employer = _create_account(client, name="ACME", kind="income_source", institution="internal")
     rule = client.post(
         "/api/v1/accounting/transfer-rules",
         json={"description_contains": "PAYROLL", "counterparty_account_id": employer["account_id"]},
@@ -2062,7 +2062,7 @@ def test_post_transfer_rule_replacing_an_existing_one_preserves_active_and_exclu
 
 
 def test_post_transfer_rule_with_different_criteria_gets_a_different_id(client) -> None:
-    employer = _create_account(client, name="EQORE", kind="income_source", institution="internal")
+    employer = _create_account(client, name="ACME", kind="income_source", institution="internal")
     other_employer = _create_account(client, name="Other Co", kind="income_source", institution="internal")
     first = client.post(
         "/api/v1/accounting/transfer-rules",
@@ -2077,7 +2077,7 @@ def test_post_transfer_rule_with_different_criteria_gets_a_different_id(client) 
 
 
 def test_patch_transfer_rule_updates_fields_and_increments_version(client) -> None:
-    employer = _create_account(client, name="EQORE", kind="income_source", institution="internal")
+    employer = _create_account(client, name="ACME", kind="income_source", institution="internal")
     rule = client.post(
         "/api/v1/accounting/transfer-rules",
         json={"description_contains": "PAYROLL", "counterparty_account_id": employer["account_id"]},
@@ -2108,7 +2108,7 @@ def test_patch_transfer_rule_updates_fields_and_increments_version(client) -> No
 
 
 def test_patch_transfer_rule_with_a_stale_expected_version_gets_409(client) -> None:
-    employer = _create_account(client, name="EQORE", kind="income_source", institution="internal")
+    employer = _create_account(client, name="ACME", kind="income_source", institution="internal")
     rule = client.post(
         "/api/v1/accounting/transfer-rules",
         json={"description_contains": "PAYROLL", "counterparty_account_id": employer["account_id"]},
@@ -2144,7 +2144,7 @@ def test_patch_transfer_rule_referencing_a_nonexistent_account_fails() -> None:
     not a duplicated API-level existence check.
     """
     client = TestClient(trades_api.app, raise_server_exceptions=False)
-    employer = _create_account(client, name="EQORE", kind="income_source", institution="internal")
+    employer = _create_account(client, name="ACME", kind="income_source", institution="internal")
     rule = client.post(
         "/api/v1/accounting/transfer-rules",
         json={"description_contains": "PAYROLL", "counterparty_account_id": employer["account_id"]},
@@ -2199,7 +2199,7 @@ def test_patch_transfer_rule_with_a_newly_resolvable_link_does_not_409(client) -
 
 
 def test_delete_transfer_rule_removes_it(client) -> None:
-    employer = _create_account(client, name="EQORE", kind="income_source", institution="internal")
+    employer = _create_account(client, name="ACME", kind="income_source", institution="internal")
     rule = client.post(
         "/api/v1/accounting/transfer-rules",
         json={"description_contains": "PAYROLL", "counterparty_account_id": employer["account_id"]},
@@ -2221,7 +2221,7 @@ def test_two_patches_fired_with_the_same_expected_version_the_second_gets_409(cl
     snapshot (e.g. two rapid clicks before the first response lands) must not both silently apply —
     the second has to see that the row moved out from under it.
     """
-    employer = _create_account(client, name="EQORE", kind="income_source", institution="internal")
+    employer = _create_account(client, name="ACME", kind="income_source", institution="internal")
     rule = client.post(
         "/api/v1/accounting/transfer-rules",
         json={"description_contains": "PAYROLL", "counterparty_account_id": employer["account_id"]},
@@ -2258,7 +2258,7 @@ def test_patch_transfer_rule_without_expected_version_is_last_write_wins(client)
     on the last click instead of 409-ing against its own in-flight earlier click — two PATCHes off the
     same stale snapshot both succeed, and the last one's value wins.
     """
-    employer = _create_account(client, name="EQORE", kind="income_source", institution="internal")
+    employer = _create_account(client, name="ACME", kind="income_source", institution="internal")
     rule = client.post(
         "/api/v1/accounting/transfer-rules",
         json={"description_contains": "PAYROLL", "counterparty_account_id": employer["account_id"]},
@@ -2288,7 +2288,7 @@ def test_patch_transfer_rule_without_expected_version_is_last_write_wins(client)
 
 def test_patch_transfer_rule_updates_excluded_transaction_ids(client) -> None:
     checking_id = _import_chase_checking(client)
-    employer = _create_account(client, name="EQORE", kind="income_source", institution="internal")
+    employer = _create_account(client, name="ACME", kind="income_source", institution="internal")
     rule = client.post(
         "/api/v1/accounting/transfer-rules",
         json={
@@ -2341,7 +2341,7 @@ def test_creating_an_unrelated_rule_does_not_reset_another_rules_version(client)
     *other*, untouched rule would get a spurious 409 on its very next `PATCH`. Omitting `version` from
     that statement's `SET` clause exists specifically to prevent that.
     """
-    employer = _create_account(client, name="EQORE", kind="income_source", institution="internal")
+    employer = _create_account(client, name="ACME", kind="income_source", institution="internal")
     other_employer = _create_account(client, name="Other Co", kind="income_source", institution="internal")
     rule_a = client.post(
         "/api/v1/accounting/transfer-rules",
@@ -4105,7 +4105,7 @@ def test_posting_the_same_upsert_twice_reports_created_then_replaced(client) -> 
     assert "Location" not in second.headers
     assert second.json()["pattern_id"] == first.json()["pattern_id"]
 
-    employer = _create_account(client, name="EQORE", kind="income_source", institution="internal")
+    employer = _create_account(client, name="ACME", kind="income_source", institution="internal")
     rule_body = {"description_contains": "PAYROLL", "counterparty_account_id": employer["account_id"]}
     first = client.post("/api/v1/accounting/transfer-rules", json=rule_body)
     second = client.post("/api/v1/accounting/transfer-rules", json=rule_body)
