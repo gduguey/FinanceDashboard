@@ -26,10 +26,14 @@ permissions:
 jobs:
   test:
     name: Lint, typecheck, test
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: the runner image decides which pg_dump and
+    # pg_restore the tests get, and those must share the server's major
+    # version (a newer pg_dump writes settings an older server rejects).
+    # ubuntu-latest moving to 26.04 is what last broke that pairing.
+    runs-on: ubuntu-26.04
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -70,6 +74,14 @@ jobs:
       # own: tests/db/test_rls_coverage.py migrates its own scratch database, and
       # the baseline creates the restricted app_runtime role from this URL's
       # password. Without it those tests error out instead of running.
+      # tests/db/test_backup.py runs the real pg_dump/pg_restore against the
+      # postgres:18 service above, so the client tools are pinned to 18 too.
+      - name: Install PostgreSQL 18 client tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-18
+          echo /usr/lib/postgresql/18/bin >> "$GITHUB_PATH"
+
       - name: pytest
         env:
           DATABASE_URL_TEST: postgresql+psycopg://postgres:postgres@localhost:5432/test
@@ -78,10 +90,14 @@ jobs:
 
   migrations:
     name: Migrations apply and match the models
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: the runner image decides which pg_dump and
+    # pg_restore the tests get, and those must share the server's major
+    # version (a newer pg_dump writes settings an older server rejects).
+    # ubuntu-latest moving to 26.04 is what last broke that pairing.
+    runs-on: ubuntu-26.04
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -146,10 +162,14 @@ jobs:
 
   performance:
     name: Read-path latency
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: the runner image decides which pg_dump and
+    # pg_restore the tests get, and those must share the server's major
+    # version (a newer pg_dump writes settings an older server rejects).
+    # ubuntu-latest moving to 26.04 is what last broke that pairing.
+    runs-on: ubuntu-26.04
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres

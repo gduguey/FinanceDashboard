@@ -44,12 +44,12 @@ all land at the right-hand edge: one hot page instead of hundreds of cold
 ones. This is DB-audit finding **D3**.
 
 **Why we define the function ourselves.** Postgres grew a built-in
-`uuidv7()` in version 18. This project runs 16 (`deploy/docker-compose.yml`
-pins `postgres:16-alpine`), so `db.base._CREATE_UUID7_SQL` implements RFC
-9562 §5.7 directly — timestamp prefix, version nibble, variant bits, random
-remainder. When this project moves to Postgres 18+, that function body can
-be replaced by a call to the built-in; nothing else has to change, because
-every table only ever names `public.uuid7()`.
+`uuidv7()` in version 18. This project was written against 16, so
+`db.base._CREATE_UUID7_SQL` implements RFC 9562 §5.7 directly — timestamp
+prefix, version nibble, variant bits, random remainder. It now runs 18
+(`deploy/docker-compose.yml` pins `postgres:18-alpine`), where the function
+body could become a call to the built-in; nothing else would have to change,
+because every table only ever names `public.uuid7()`.
 
 **Where it gets installed.** Alembic's autogenerate cannot see functions, so
 the definition is executed from two places against one source of truth —
