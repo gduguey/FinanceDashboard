@@ -67,9 +67,14 @@ docker run -d \
   -e POSTGRES_PASSWORD=changeme123 \
   -e POSTGRES_DB=finance_dev \
   -p 5433:5432 \
-  -v financedashboard_pgdata:/var/lib/postgresql/data \
-  postgres:16-alpine
+  -v financedashboard_pg18:/var/lib/postgresql \
+  postgres:18-alpine
 ```
+
+Postgres 18, the same major version as the deployed stack and CI. A container
+left over from the earlier `postgres:16-alpine` setup cannot open its old
+data with 18: remove it (`docker rm -f finance-postgres-dev`) and run the
+command above, which starts a fresh database in a new volume.
 
 `5433` on the host, not Postgres' own default `5432`, so the container
 can't collide with a Postgres already installed natively on your machine

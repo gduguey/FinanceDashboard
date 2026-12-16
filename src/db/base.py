@@ -176,9 +176,10 @@ $$ LANGUAGE plpgsql VOLATILE;
 """
 """RFC 9562 version 7, laid out byte by byte so the bit positions are checkable against the spec.
 
-Postgres only grew a built-in `uuidv7()` in 18; this project runs 16 (both
-locally and in `deploy/docker-compose.yml`'s `postgres:16-alpine`), so the
-function is defined here instead. The layout, in the 16 bytes RFC 9562 §5.7
+Postgres only grew a built-in `uuidv7()` in 18; this project was written
+against 16, so the function is defined here. It now runs 18 (locally and in
+`deploy/docker-compose.yml`'s `postgres:18-alpine`), where the body could
+become a call to the built-in. The layout, in the 16 bytes RFC 9562 §5.7
 specifies:
 
 - **bytes 0-5** — `unix_ts_ms`, the 48-bit big-endian count of milliseconds

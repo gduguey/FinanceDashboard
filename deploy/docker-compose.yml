@@ -61,7 +61,7 @@ services:
       start_period: 40s
 
   postgres:
-    image: postgres:16-alpine
+    image: postgres:18-alpine
     container_name: finance-postgres
     restart: unless-stopped
 
@@ -80,7 +80,9 @@ services:
       - "127.0.0.1:5432:5432"
 
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      # Postgres 18's image keeps its data under /var/lib/postgresql/18/docker
+      # and declares its volume one level up, so the mount moved with it.
+      - pgdata:/var/lib/postgresql
 
     healthcheck:
       # $$ (not $) escapes Compose's own file-level interpolation (which only

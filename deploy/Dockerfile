@@ -63,15 +63,24 @@ RUN uv sync --locked --no-dev --extra api --extra llm
 FROM python:3.14-slim
 WORKDIR /app
 
-# Install runtime dependencies: curl for health checks, postgresql-client for
-# `pg_dump` (see db.backup, run once daily at 3:00 UTC via a crontab entry
-# on the deploy VM) — Debian's packaged version may trail the
-# postgres:16-alpine server's; pg_dump
-# is generally compatible with newer servers, but pin to the PGDG apt repo
-# instead if that ever actually causes a dump to fail.
+# Install runtime dependencies: curl for health checks, and the PostgreSQL 18
+# client tools for `pg_dump`/`pg_restore` (see db.backup). Their major version
+# must match the postgres:18-alpine server in docker-compose.yml: a newer
+# pg_dump writes settings an older server rejects on restore, which is what
+# Debian's own packaged client (17, on trixie) did against the earlier 16
+# server. So they come from PostgreSQL's own apt repository (PGDG), pinned to
+# 18, rather than from whatever major Debian ships.
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
     curl \
-    postgresql-client \
+    && install -d /usr/share/postgresql-common/pgdg \
+    && curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+        https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+    && . /etc/os-release \
+    && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" \
+        > /etc/apt/sources.list.d/pgdg.list \
+    && apt-get update && apt-get install -y --no-install-recommends \
+    postgresql-client-18 \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy Python virtual environment from builder
