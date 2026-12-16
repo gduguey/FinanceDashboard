@@ -1,4 +1,17 @@
 {$PUBLIC_DOMAIN} {
+	# Browser-side hardening, the same block as deploy/Caddyfile.staging.
+	# HSTS tells a browser to refuse plain HTTP for this host from now on;
+	# it starts at one day so a mistake undoes itself overnight, and moves to
+	# a year once a deploy has run on it. No `includeSubDomains`/`preload`:
+	# the parent domain (duckdns.org) is not ours to commit. `-Server` drops
+	# the header that advertises which proxy is answering.
+	header {
+		Strict-Transport-Security "max-age=86400"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
 	# Compresses the API's JSON on the way out. Static assets arrive from
 	# upstream already carrying `Content-Encoding` (the app serves the `.br`
 	# and `.gz` variants that `web/build/precompress.ts` writes at build

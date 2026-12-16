@@ -28,7 +28,7 @@ fi
 
 echo "==> Deploying to staging on $HOST"
 ssh "$HOST" "
-    set -e
+    set -euo pipefail
     if [ ! -d $REMOTE_DIR/.git ]; then
         echo 'No staging clone yet — cloning fresh.'
         git clone ${BRANCH:+-b $BRANCH} $REPO_URL $REMOTE_DIR
@@ -36,7 +36,7 @@ ssh "$HOST" "
         cd $REMOTE_DIR
         git fetch origin
         ${BRANCH:+git checkout $BRANCH}
-        git pull
+        git pull --ff-only
     fi
     cd $REMOTE_DIR
     if [ ! -f .env.staging ]; then
@@ -49,7 +49,7 @@ ssh "$HOST" "
     # build.args reads this from the shell env, not from .env.staging
     # directly, since Compose's own interpolation never reads a file that
     # isn't literally named .env.
-    VITE_CLERK_PUBLISHABLE_KEY=\$(grep -m1 '^CLERK_PUBLISHABLE_KEY=' .env.staging | cut -d= -f2-)
+    VITE_CLERK_PUBLISHABLE_KEY=\$(grep -m1 '^CLERK_PUBLISHABLE_KEY=' .env.staging | cut -d= -f2- || true)
     if [ -z \"\$VITE_CLERK_PUBLISHABLE_KEY\" ]; then
         echo \"::error:: CLERK_PUBLISHABLE_KEY missing from .env.staging — aborting rather than building a frontend with no Clerk key\"
         exit 1
