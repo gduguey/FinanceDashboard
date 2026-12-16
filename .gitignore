@@ -53,3 +53,5 @@ skills-lock.json
 AGENTS.md
 CLAUDE.md
 VISION*.md
+# AI scratch output (plans, research) — never committed
+/.scratch/

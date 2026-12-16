@@ -120,25 +120,33 @@ services:
     container_name: staging-finance-caddy
     restart: unless-stopped
 
+    # Waits for the API's healthcheck, not just its start, so Caddy does not
+    # answer 502 while migrations run on container start.
     depends_on:
-      - api
+      api:
+        condition: service_healthy
 
     env_file:
       - ../.env.staging
 
-    # Different host ports than production's 80/443 — both stacks run on
-    # the same VM/IP, so they can't both claim the standard ports. A DNS-01
-    # challenge (unlike HTTP-01) never touches port 80 at all, so this is
-    # safe even on a non-standard port — the whole reason DNS-01 is worth
-    # the custom build here.
+    # A different host port than production's 443 — both stacks run on the
+    # same VM/IP, so they can't both claim the standard port. HTTPS only: a
+    # DNS-01 challenge (unlike HTTP-01) never touches port 80, and
+    # Caddyfile.staging's `http_redirect` upgrades plain `http://` requests
+    # on 8443 itself, so no HTTP port is published to the internet.
     ports:
-      - "8080:80"
       - "8443:443"
 
     volumes:
       - ./Caddyfile.staging:/etc/caddy/Caddyfile:ro
       - staging_caddy_data:/data
       - staging_caddy_config:/config
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   staging_pgdata:

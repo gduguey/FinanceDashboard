@@ -16,13 +16,13 @@ REMOTE_DIR='$HOME/FinanceDashboard-staging'
 
 echo "==> Wiping staging on $HOST"
 ssh "$HOST" "
-    set -e
+    set -euo pipefail
     cd $REMOTE_DIR
     # Validate the Clerk key BEFORE anything destructive: the rebuild's frontend
     # Dockerfile hard-fails without it (docker-compose.staging.yml's build.args
     # read it from the shell env, not .env.staging), so bail now rather than
     # wiping staging and only then discovering the rebuild can't succeed.
-    VITE_CLERK_PUBLISHABLE_KEY=\$(grep -m1 '^CLERK_PUBLISHABLE_KEY=' .env.staging | cut -d= -f2-)
+    VITE_CLERK_PUBLISHABLE_KEY=\$(grep -m1 '^CLERK_PUBLISHABLE_KEY=' .env.staging | cut -d= -f2- || true)
     if [ -z \"\$VITE_CLERK_PUBLISHABLE_KEY\" ]; then
         echo '::error:: CLERK_PUBLISHABLE_KEY missing from .env.staging — aborting before wiping staging'
         exit 1

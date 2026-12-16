@@ -38,9 +38,8 @@ ssh "$HOST" "
     VITE_LANDING_PAGE=\$(grep -m1 '^LANDING_PAGE=' .env.docker | cut -d= -f2- || true)
     echo \"==> Building image tagged \$VERSION\"
     APP_VERSION=\"\$VERSION\" VITE_CLERK_PUBLISHABLE_KEY=\"\$VITE_CLERK_PUBLISHABLE_KEY\" VITE_LANDING_PAGE=\"\$VITE_LANDING_PAGE\" docker compose -f deploy/docker-compose.yml up -d --build
-    # Host-wide prune: this VM only ever runs this one app's stack, so
-    # cleaning up every dangling image on the host is safe here — not a
-    # shared/multi-tenant machine where that would risk another stack's cache.
+    # Host-wide prune of dangling images only. The VM also runs the staging
+    # stack, whose tagged images and running containers this never touches.
     docker image prune -f
 "
 echo "==> Done. Tail logs with: ssh $HOST 'cd $REMOTE_DIR && docker compose -f deploy/docker-compose.yml logs -f'"

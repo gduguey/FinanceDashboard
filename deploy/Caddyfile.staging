@@ -8,9 +8,30 @@
 # a non-standard port (8443), which self-signed `tls internal` couldn't
 # give us — and a real cert is what actually lets Clerk's webhook sender
 # (Svix) reach this endpoint, since it rejects self-signed certs outright.
+#
+# Staging publishes only its HTTPS port. `http_redirect` answers a plain
+# `http://` request that arrives on that same port with a redirect to
+# `https://` on it, so no separate HTTP port has to be open to the internet.
+{
+	servers :443 {
+		listener_wrappers {
+			http_redirect
+			tls
+		}
+	}
+}
+
 {$PUBLIC_DOMAIN} {
 	tls {
 		dns duckdns {env.DUCKDNS_API_TOKEN}
+	}
+	# Same block as deploy/Caddyfile, which says what each line is for.
+	header {
+		Strict-Transport-Security "max-age=86400"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
 	}
 	# See deploy/Caddyfile for why this is zstd+gzip rather than brotli, and
 	# why it does not double-compress the precompressed static assets.

@@ -104,8 +104,11 @@ services:
     container_name: finance-caddy
     restart: unless-stopped
 
+    # Waits for the API's healthcheck, not just its start, so Caddy does not
+    # answer 502 while migrations run on container start.
     depends_on:
-      - api
+      api:
+        condition: service_healthy
 
     env_file:
       - ../.env.docker
@@ -118,6 +121,12 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   pgdata:
