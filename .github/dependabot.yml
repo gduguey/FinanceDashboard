@@ -1,0 +1,37 @@
+# Proposes updates to the pinned container images and GitHub Actions as PRs,
+# once a month, grouped per ecosystem so they arrive as a few PRs, not dozens.
+# Each PR still needs the usual version bump in pyproject.toml and uv.lock
+# before it can merge (the backend workflow checks it).
+version: 2
+updates:
+  - package-ecosystem: "docker"
+    directory: "/deploy"
+    schedule:
+      interval: "monthly"
+    groups:
+      images:
+        patterns: ["*"]
+    ignore:
+      # A Postgres major-version change needs the data volume recreated and
+      # the client tools in deploy/Dockerfile moved with it; done by hand.
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "docker-compose"
+    directory: "/deploy"
+    schedule:
+      interval: "monthly"
+    groups:
+      images:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      actions:
+        patterns: ["*"]

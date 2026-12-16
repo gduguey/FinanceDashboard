@@ -9,7 +9,10 @@
 # `web/tooling/budget.ts` runs inside `npm run build`, so it was enforced in
 # both places — but the numbers recorded against it were measured on 22, and
 # a toolchain nobody measures on is not one to ship from.
-FROM node:22-bookworm-slim AS frontend-builder
+# Every image below is pinned to an exact version and its digest, so a
+# rebuild gets the same bytes as the last one; .github/dependabot.yml
+# proposes each update as a PR instead of it arriving unannounced.
+FROM node:22.24.0-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS frontend-builder
 WORKDIR /app/web
 COPY web/package*.json ./
 RUN npm ci
@@ -38,7 +41,7 @@ ENV VITE_LANDING_PAGE=$VITE_LANDING_PAGE
 RUN npm run build
 
 # Stage 2: Build Python environment
-FROM python:3.14-slim AS python-builder
+FROM python:3.14.11-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e AS python-builder
 WORKDIR /app
 
 # Grab the uv binary straight from its official image — no pip/curl install
@@ -47,7 +50,7 @@ WORKDIR /app
 # floating resolver undercuts that — two builds of the same commit could
 # resolve differently. Bump this deliberately, the way any other dependency
 # gets bumped.
-COPY --from=ghcr.io/astral-sh/uv:0.8.22 /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.8.22@sha256:9874eb7afe5ca16c363fe80b294fe700e460df29a55532bbfea234a0f12eddb1 /uv /usr/local/bin/uv
 
 # Only what dependency resolution + the package build need
 COPY pyproject.toml uv.lock README.md ./
@@ -60,7 +63,7 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/venv
 RUN uv sync --locked --no-dev --extra api --extra llm
 
 # Stage 3: Runtime image
-FROM python:3.14-slim
+FROM python:3.14.11-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
 WORKDIR /app
 
 # Install runtime dependencies: curl for health checks, and the PostgreSQL 18
