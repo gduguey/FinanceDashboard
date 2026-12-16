@@ -269,6 +269,9 @@ container, still kept at the repo root; see `.env.example`):
 - **`deploy/reset-staging.sh <ssh-host>`** — wipes staging's
   database/volumes back to empty and rebuilds; never touches production.
 
+[docs/deploy.md](docs/deploy.md) is the runbook: getting SSH access through
+Tailscale, checking a deploy, logs, secrets, reboots and recovery.
+
 ## Repo layout
 
 ```
@@ -319,6 +322,8 @@ docs/                 architecture deep-dives (see below), under docs/trades/ an
 | [optimistic-concurrency-versioning.md](docs/optimistic-concurrency-versioning.md) | Which writes carry a version and which deliberately do not |
 | [versioning.md](docs/versioning.md) | SemVer policy, what CI's version gate enforces, how the image gets tagged |
 | [backups.md](docs/backups.md) | What is backed up, from where, and how far back |
+| [deploy.md](docs/deploy.md) | Runbook for the server: access, deploys, logs, secrets, recovery |
+| [adr/](docs/adr/) | Decisions and why they were made |
 | [known-gaps.md](docs/known-gaps.md) | Gaps that are known and accepted, with the reasoning |
 | [remaining-work.md](docs/remaining-work.md) | The triaged backlog, with stable item ids |
 | [trades/architecture.md](docs/trades/architecture.md) | Module map, conventions, data layout |
