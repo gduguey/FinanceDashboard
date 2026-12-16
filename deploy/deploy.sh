@@ -19,6 +19,13 @@ ssh "$HOST" "
     cd $REMOTE_DIR
     git checkout main
     git pull --ff-only origin main
+    # One secrets file per container (see .env.example for what goes where).
+    for f in .env.docker .env.docker.postgres .env.docker.caddy; do
+        if [ ! -f \$f ]; then
+            echo \"No \$f found on the VM yet. Create it (chmod 600) before deploying; see .env.example.\"
+            exit 1
+        fi
+    done
     VERSION=\$(grep -m1 '^version = ' pyproject.toml | sed -E 's/version = \"(.*)\"/\1/')
     if [ -z \"\$VERSION\" ]; then
         echo \"::error:: could not read version from pyproject.toml — aborting rather than deploying the docker-compose.yml 'dev' fallback tag\"

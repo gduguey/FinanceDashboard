@@ -39,11 +39,13 @@ ssh "$HOST" "
         git pull --ff-only
     fi
     cd $REMOTE_DIR
-    if [ ! -f .env.staging ]; then
-        echo 'No .env.staging found on the VM yet.'
-        echo 'Assemble a real .env.staging locally and scp it up here first.'
-        exit 1
-    fi
+    # One secrets file per container (see .env.example for what goes where).
+    for f in .env.staging .env.staging.postgres .env.staging.caddy; do
+        if [ ! -f \$f ]; then
+            echo \"No \$f found on the VM yet. Create it (chmod 600) before deploying; see .env.example.\"
+            exit 1
+        fi
+    done
     VERSION=\$(grep -m1 '^version = ' pyproject.toml | sed -E 's/version = \"(.*)\"/\1/')
     # Same gotcha and same fix as deploy.sh: docker-compose.staging.yml's
     # build.args reads this from the shell env, not from .env.staging

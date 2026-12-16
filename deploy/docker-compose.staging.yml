@@ -1,5 +1,5 @@
 # A second, fully independent stack — separate containers, separate named
-# volumes (Postgres data, Caddy certs), separate secrets file. Nothing here
+# volumes (Postgres data, Caddy certs), separate secrets files. Nothing here
 # is shared with docker-compose.yml (production) except the same Dockerfile
 # and the same VM's spare capacity.
 #
@@ -29,7 +29,11 @@ services:
     container_name: staging-finance-dashboard
     restart: unless-stopped
 
+    # Each container gets only its own settings. The app also reads
+    # Postgres's file, for the user, password and database name its
+    # DATABASE_URL is built from; it never sees the DuckDNS token.
     env_file:
+      - ../.env.staging.postgres
       - ../.env.staging
 
     depends_on:
@@ -76,13 +80,13 @@ services:
     container_name: staging-finance-postgres
     restart: unless-stopped
 
-    # env_file alone is enough — same gotcha already caught in production's
-    # docker-compose.yml: an explicit `environment:` block referencing
-    # ${POSTGRES_DB} here would resolve to blank, since Compose's own
-    # interpolation only reads a file literally named `.env`, not
-    # `.env.staging`. Let env_file inject these directly instead.
+    # Only POSTGRES_DB, POSTGRES_USER and POSTGRES_PASSWORD: the database
+    # never sees the app's Clerk, encryption or R2 keys. env_file alone is
+    # enough — an explicit `environment:` block referencing ${POSTGRES_DB}
+    # would resolve to blank, since Compose's own interpolation only reads a
+    # file literally named `.env`.
     env_file:
-      - ../.env.staging
+      - ../.env.staging.postgres
 
     # Loopback-only — reachable from processes on the VM itself (an SSH
     # tunnel from your Mac, e.g. TablePlus/VS Code's Postgres extension),
@@ -127,8 +131,9 @@ services:
       api:
         condition: service_healthy
 
+    # Only PUBLIC_DOMAIN and DUCKDNS_API_TOKEN.
     env_file:
-      - ../.env.staging
+      - ../.env.staging.caddy
 
     # A different host port than production's 443 — both stacks run on the
     # same VM/IP, so they can't both claim the standard port. HTTPS only: a

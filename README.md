@@ -256,8 +256,8 @@ kill <PID>
 Three scripts under `deploy/` drive the production/staging VM, alongside
 the `Dockerfile` and `docker-compose*.yml`/`Caddyfile*` they use; all of
 it is committed (they contain no credentials — real secrets live in the
-gitignored `.env.docker`/`.env.staging` files they reference, still kept
-at the repo root):
+gitignored `.env.docker*`/`.env.staging*` files they reference, one per
+container, still kept at the repo root; see `.env.example`):
 
 - **`deploy/deploy.sh <ssh-host>`** — deploys `main` to production:
   `git pull`, rebuild, `docker compose -f deploy/docker-compose.yml up -d
