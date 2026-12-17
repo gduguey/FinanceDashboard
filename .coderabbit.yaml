@@ -1,9 +1,7 @@
+# CodeRabbit reviews a PR only when asked: comment `@coderabbitai review` on it.
 reviews:
   auto_review:
-    enabled: true
-    base_branches:
-      - "^main$"
-      - "^gduguey/.*$"
+    enabled: false
   path_filters:
     - "!web/src/types/schema.ts"
     - "!**/package-lock.json"
